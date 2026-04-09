@@ -1,0 +1,74 @@
+{% extends 'master_template.html' %}
+
+{% block title %}Găsește-ți Universitatea{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <h3>Găsește-ți Universitatea Potrivită</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" class="mb-4">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="county"><strong>Selectează Județul:</strong></label>
+                    <select id="county" name="county" class="form-control" required>
+                        <option value="">-- Alege un județ --</option>
+                        {% for county in counties %}
+                            <option value="{{ county.id }}">{{ county.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="passions"><strong>Pasiunile Tale (separate prin virgulă):</strong></label>
+                    <textarea id="passions" name="passions" class="form-control" 
+                              placeholder="ex: Informatică, Matematică, Fizică" 
+                              rows="3" required></textarea>
+                    <small class="form-text text-muted">Introduceți cuvinte cheie separate prin virgulă.</small>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg">Caută Universități</button>
+                <a href="{% url 'all_universities' %}" class="btn btn-secondary btn-lg">Înapoi</a>
+            </form>
+
+            {% if universities %}
+                <hr>
+                <h4>Universități potrivite din {{ request.POST.county }}:</h4>
+                <div class="list-group">
+                    {% for item in universities %}
+                        <div class="list-group-item">
+                            <h5 class="mb-2">
+                                <a href="{% url 'university_details' item.university.id %}">
+                                    {{ item.university.name }}
+                                </a>
+                            </h5>
+                            <p class="text-muted mb-2">Județ: {{ item.university.county.name }}</p>
+                            
+                            <strong>Facultăți cu programe potrivite:</strong>
+                            <ul class="mt-2">
+                                {% for faculty in item.faculties %}
+                                    <li>
+                                        <strong>{{ faculty.name }}</strong>
+                                        <ul>
+                                            {% for major in faculty.matching_majors %}
+                                                <li><span class="badge badge-success">{{ major }}</span></li>
+                                            {% endfor %}
+                                        </ul>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% elif request.method == 'POST' %}
+                <div class="alert alert-info mt-4">
+                    Nu am găsit universități care să se potrivească cu pasiunile tale din acest județ.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

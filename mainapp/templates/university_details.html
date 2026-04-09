@@ -1,0 +1,49 @@
+{% extends 'master_template.html' %}
+
+{% block title %}Detalii {{ university.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            Detalii Universitate
+        </div>
+        <div class="card-body">
+            <h2 class="card-title">{{ university.name }}</h2>
+            <hr>
+            
+            <p class="card-text" style="font-size: 1.2rem;">
+                <strong>Județ:</strong> 
+                <a href="{% url 'county_details' university.county.id %}">
+                    {{ university.county.name }}
+                </a>
+            </p>
+
+            <hr>
+
+            <h4>Facultăți:</h4>
+            <ul class="list-group mb-4">
+                {% for faculty in faculties %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span style="font-weight: bold; color: #007bff; font-size: 1.1rem;">
+                            {{ faculty.name }}
+                        </span>
+                        <span class="badge badge-secondary p-2">
+                            {{ faculty.majors|truncatewords:5 }}
+                        </span>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-center text-muted">
+                        Nu sunt facultăți înregistrate pentru această universitate.
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <br>
+            <a href="{% url 'all_universities' %}" class="btn btn-primary">Înapoi la Lista de Universități</a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
